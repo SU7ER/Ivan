@@ -1,0 +1,1994 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Magnapak — Панель управления</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+
+    :root {
+      --red: #d0021b;
+      --red-soft: #fbe9ec;
+      --black: #161616;
+      --gray-900: #2d333c;
+      --gray-700: #525a67;
+      --gray-600: #6d7685;
+      --gray-500: #8d95a3;
+      --gray-300: #d9dfe8;
+      --gray-200: #e8edf3;
+      --gray-100: #f5f7fb;
+      --white: #ffffff;
+      --ok: #0f9d58;
+      --warn: #f97316;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; }
+
+    body {
+      font-family: "Manrope", "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #f2f5f9 0%, #e9edf4 100%);
+      color: var(--gray-900);
+      overflow: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    .btn {
+      min-height: 36px;
+      border: 1px solid var(--gray-300);
+      border-radius: 8px;
+      background: var(--white);
+      color: var(--gray-900);
+      font: 700 12px "Manrope", "Segoe UI", sans-serif;
+      padding: 0 12px;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .btn:hover { background: var(--gray-100); }
+    .btn.primary { background: var(--red); color: var(--white); border-color: var(--red); }
+    .btn.primary:hover { filter: brightness(0.95); }
+
+    .field { display: grid; gap: 6px; }
+    .field label { font-size: 12px; color: var(--gray-700); font-weight: 700; }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid var(--gray-300);
+      border-radius: 8px;
+      padding: 0 10px;
+      font: 500 13px "Manrope", "Segoe UI", sans-serif;
+      color: var(--gray-900);
+      background: var(--white);
+    }
+
+    .field textarea { min-height: 94px; padding: 10px; resize: vertical; }
+    .field-static {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid var(--gray-300);
+      border-radius: 8px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      font: 600 13px "Manrope", "Segoe UI", sans-serif;
+      color: var(--gray-700);
+      background: var(--gray-100);
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(208, 2, 27, 0.12);
+    }
+
+    .auth {
+      min-height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background:
+        radial-gradient(900px 220px at 30% 0%, rgba(208, 2, 27, 0.12), transparent 62%),
+        linear-gradient(180deg, #f4f7fb 0%, #edf1f7 100%);
+    }
+
+    .auth-card {
+      width: min(420px, 100%);
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: 14px;
+      box-shadow: 0 16px 36px rgba(16, 24, 40, 0.08);
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .auth-logo {
+      width: 100%;
+      height: 64px;
+      border-radius: 8px;
+      object-fit: contain;
+      border: 1px solid var(--gray-200);
+      background: var(--red);
+    }
+
+    .auth-title { font-size: 20px; font-weight: 800; color: var(--black); }
+    .auth-sub { color: var(--gray-600); font-size: 13px; }
+    .demo { border-top: 1px dashed var(--gray-300); padding-top: 10px; font-size: 12px; color: var(--gray-600); line-height: 1.6; }
+
+    .app {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 248px 1fr;
+      background: #edf1f6;
+    }
+
+    .sidebar {
+      background: #f8f8f8;
+      border-right: 1px solid var(--gray-300);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: 0;
+    }
+
+    .sidebar-top {
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--gray-200);
+      display: grid;
+      gap: 8px;
+    }
+
+    .logo-img {
+      width: 100%;
+      height: 68px;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid var(--gray-200);
+      background: var(--red);
+    }
+
+    .menu { overflow: auto; padding: 8px 0; }
+
+    .menu-item,
+    .menu-subitem {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      color: #40454f;
+      cursor: pointer;
+      border-left: 2px solid transparent;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.15s;
+    }
+
+    .menu-item { min-height: 42px; font-size: 15px; font-weight: 600; padding: 0 14px; line-height: 1.25; }
+    .menu-subitem { min-height: 36px; font-size: 14px; padding: 0 14px 0 44px; line-height: 1.25; }
+    .menu-item:hover, .menu-subitem:hover { background: #eff2f7; }
+    .menu-item.active, .menu-subitem.active { background: #d7e4f5; border-left-color: #2f8be9; color: #245f9e; font-weight: 700; }
+
+    .sidebar-bottom {
+      border-top: 1px solid var(--gray-200);
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .user-mini { display: flex; gap: 10px; align-items: center; min-width: 0; }
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--gray-200);
+      background: linear-gradient(130deg, #f2f4f8, #e7ebf2);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #667185;
+      flex-shrink: 0;
+    }
+
+    .user-mini-info { min-width: 0; flex: 1; }
+    .user-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-role { font-size: 11px; color: var(--gray-500); }
+
+    .content {
+      min-width: 0;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 10px;
+      padding: 10px;
+    }
+
+    .topbar {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      min-height: 56px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+    }
+
+    .top-title { font-size: 18px; font-weight: 800; color: var(--black); }
+    .top-sub { font-size: 12px; color: var(--gray-600); }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .page-area { min-height: 0; overflow: auto; display: grid; }
+    .page { display: none; align-content: start; gap: 10px; }
+    .page.active { display: grid; }
+
+    .row { display: grid; gap: 10px; }
+    .cols-2 { grid-template-columns: 1.35fr 1fr; }
+    .cols-3 { grid-template-columns: repeat(3, 1fr); }
+
+    .card { background: #fff; border: 1px solid var(--gray-200); border-radius: 10px; padding: 12px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .card-title { font-size: 14px; font-weight: 800; color: var(--black); }
+
+    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .metrics.metrics-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .metric { border: 1px solid var(--gray-200); border-radius: 8px; padding: 10px; background: #fcfcfd; }
+    .metric small { display: block; font-size: 11px; color: var(--gray-600); margin-bottom: 4px; }
+    .metric strong { font-size: 26px; line-height: 1; letter-spacing: -0.4px; }
+
+    .text-red { color: var(--red); }
+    .text-ok { color: var(--ok); }
+    .text-warn { color: var(--warn); }
+    .text-muted { color: var(--gray-600); }
+
+    .status-list { display: grid; gap: 6px; }
+    .status-row { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--gray-200); padding: 7px 0; }
+    .status-row:last-child { border-bottom: 0; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #c9d0db; flex-shrink: 0; }
+    .dot.on { background: var(--ok); }
+    .status-main { min-width: 0; flex: 1; }
+    .status-name { font-size: 12px; font-weight: 700; }
+    .status-task { font-size: 11px; color: var(--gray-500); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sources-list-modal .status-row { align-items: flex-start; }
+    .sources-list-modal .status-name { white-space: normal; word-break: break-word; overflow-wrap: anywhere; line-height: 1.35; }
+    .sources-list-modal .status-task { white-space: normal; overflow: visible; text-overflow: clip; }
+    .sources-list-modal #sourcesList { max-height: 54vh; overflow: auto; padding-right: 4px; }
+
+    .toolbar { display: flex; gap: 7px; flex-wrap: wrap; }
+
+    .table-wrap { border: 1px solid var(--gray-200); border-radius: 8px; overflow: auto; background: #fff; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; }
+    th, td { border-bottom: 1px solid var(--gray-200); padding: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+    th { background: #f7f9fc; color: var(--gray-700); font-size: 11px; font-weight: 700; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: #f6f9ff; }
+
+    .badge { display: inline-block; border-radius: 999px; padding: 2px 7px; font-size: 10px; font-weight: 700; line-height: 1.4; }
+    .badge.run { background: #eaf4ff; color: #2674bd; }
+    .badge.done { background: #ebf9f0; color: #0e8e4f; }
+    .badge.err { background: #ffecef; color: #c31732; }
+
+    .tag { display: inline-block; font-size: 10px; border: 1px solid var(--gray-300); border-radius: 7px; padding: 1px 6px; color: var(--gray-700); background: #f8fafc; }
+    .tag.ai { border-color: #f2c9d0; background: #fff2f4; color: #9e2745; }
+    .tag.auto { border-color: #c9d9ff; background: #eef4ff; color: #2b5ca9; }
+    .tag.analysis { border-color: #b6d7b6; background: #eef9ef; color: #2d7d2d; }
+
+    .inline-form { display: grid; gap: 8px; grid-template-columns: 1.35fr 0.9fr auto; align-items: end; }
+    .inline-form.news { grid-template-columns: 1.2fr 1fr 0.8fr auto; }
+    .split { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+    .news-filters { display: grid; gap: 8px; grid-template-columns: 1.2fr 0.8fr auto; align-items: end; margin-bottom: 10px; }
+    .news-grid { display: grid; gap: 10px; grid-template-columns: 1fr; }
+    .news-link { text-decoration: none; color: inherit; }
+    .news-card { border: 1px solid var(--gray-200); border-radius: 10px; overflow: hidden; background: #fff; min-height: 0; transition: 0.16s ease; }
+    .news-link:hover .news-card { border-color: #c8d4e6; box-shadow: 0 8px 18px rgba(20, 32, 50, 0.08); transform: translateY(-1px); }
+    .news-card img { display: none; }
+    .news-card-body { padding: 12px; display: grid; gap: 8px; align-content: start; }
+    .news-card-date {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gray-600);
+    }
+    .news-card-title { font-size: 16px; font-weight: 800; line-height: 1.35; }
+    .news-card-text { font-size: 13px; color: var(--gray-700); line-height: 1.5; }
+    .news-card-meta { font-size: 11px; color: var(--gray-500); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .news-day-title {
+      margin-top: 6px;
+      padding: 6px 10px;
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      background: #f8fafd;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--gray-700);
+    }
+    .news-pub-date { color: var(--gray-600); font-weight: 700; }
+    .news-open-label { display: inline-flex; align-items: center; gap: 6px; color: var(--red); font-weight: 700; }
+
+    .finance-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .period-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      background: #fff;
+    }
+    .period-switch .btn {
+      min-height: 30px;
+      border-radius: 7px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .period-switch .btn.active {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
+    }
+    .period-note { font-size: 12px; color: var(--gray-600); }
+    .finance-filters {
+      display: grid;
+      gap: 8px;
+      grid-template-columns: 0.9fr 0.9fr 1.2fr auto;
+      align-items: end;
+    }
+
+    .finance-charts { display: grid; gap: 10px; grid-template-columns: 1.4fr 1fr; }
+    .finance-charts-bottom { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+    .chart-card { display: grid; gap: 10px; }
+    .chart-sub { font-size: 12px; color: var(--gray-500); }
+    .bar-chart {
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      background: #fcfdff;
+      min-height: 230px;
+      padding: 10px;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(26px, 1fr);
+      gap: 8px;
+      align-items: end;
+      overflow-x: auto;
+    }
+    .bar-col { display: grid; gap: 5px; justify-items: center; min-width: 26px; }
+    .bar-track { width: 100%; height: 150px; border-radius: 7px; background: #eef1f6; display: flex; align-items: end; overflow: hidden; }
+    .bar-fill { width: 100%; background: linear-gradient(180deg, #f05667 0%, var(--red) 100%); border-radius: 7px 7px 0 0; min-height: 3px; }
+    .bar-label { font-size: 10px; color: var(--gray-600); }
+    .bar-value { font-size: 10px; font-weight: 700; color: var(--gray-900); }
+    .donut-layout { display: grid; gap: 10px; grid-template-columns: auto 1fr; align-items: center; }
+    .donut {
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      position: relative;
+      background: conic-gradient(var(--gray-300) 0% 100%);
+      border: 1px solid var(--gray-200);
+      flex-shrink: 0;
+    }
+    .donut::after {
+      content: "";
+      position: absolute;
+      inset: 24px;
+      border-radius: 50%;
+      background: #fff;
+      border: 1px solid var(--gray-200);
+    }
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      z-index: 1;
+      text-align: center;
+      padding: 0 20px;
+    }
+    .donut-center strong { font-size: 14px; color: var(--gray-900); }
+    .donut-center span { font-size: 11px; color: var(--gray-500); }
+    .legend-list { display: grid; gap: 8px; min-width: 0; }
+    .legend-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--gray-200); padding-bottom: 6px; }
+    .legend-item:last-child { border-bottom: 0; padding-bottom: 0; }
+    .legend-name { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; font-weight: 700; color: var(--gray-900); }
+    .legend-name span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .legend-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .legend-value { font-size: 11px; color: var(--gray-600); flex-shrink: 0; }
+    .hbar-list { display: grid; gap: 9px; }
+    .hbar-row { display: grid; gap: 4px; }
+    .hbar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .hbar-label { font-size: 12px; color: var(--gray-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hbar-value { font-size: 11px; color: var(--gray-600); flex-shrink: 0; }
+    .hbar-track { width: 100%; height: 10px; border-radius: 999px; background: #eef1f6; overflow: hidden; }
+    .hbar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #f05667 0%, var(--red) 100%); }
+
+    .profile-grid { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
+    .profile-info { display: grid; gap: 8px; }
+    .profile-item { border: 1px solid var(--gray-200); border-radius: 8px; background: #fcfdff; padding: 9px; }
+    .profile-item small { display: block; color: var(--gray-500); font-size: 11px; margin-bottom: 3px; }
+    .profile-item strong { font-size: 13px; }
+
+    .modal-wrap { position: fixed; inset: 0; display: none; place-items: center; background: rgba(15,23,42,0.4); z-index: 30; padding: 14px; }
+    .modal-wrap.show { display: grid; }
+    .modal { width: min(460px, 100%); background: #fff; border: 1px solid var(--gray-200); border-radius: 10px; box-shadow: 0 14px 28px rgba(16,24,40,0.15); padding: 14px; display: grid; gap: 10px; }
+    .modal h3 { font-size: 18px; font-weight: 800; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+    .modal form { display: grid; gap: 10px; }
+    .modal .field { gap: 7px; }
+    .modal .field label { line-height: 1.2; }
+    .modal .field input,
+    .modal .field select,
+    .modal .field textarea { min-height: 40px; }
+    .modal-actions { margin-top: 2px; row-gap: 8px; }
+    .modal-actions .btn { min-width: 128px; }
+    .script-editor { min-height: 280px !important; font-family: Consolas, "Courier New", monospace; font-size: 12px; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--gray-700); }
+    .check-row input { width: 16px; height: 16px; }
+    .filter-checklist {
+      max-height: 190px;
+      overflow: auto;
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      background: #fbfcff;
+      padding: 8px;
+      display: grid;
+      gap: 6px;
+    }
+    .filter-hint { font-size: 11px; color: var(--gray-500); }
+    .parse-category-tools { border: 1px solid var(--gray-200); border-radius: 8px; padding: 10px; background: #fbfcff; display: grid; gap: 8px; }
+    .parse-category-note { font-size: 12px; color: var(--gray-600); }
+    .parse-category-check { width: 16px; height: 16px; }
+    .parse-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .parse-pagination-info {
+      font-size: 12px;
+      color: var(--gray-600);
+      min-width: 128px;
+      text-align: center;
+    }
+    .parse-db-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .parse-db-tab.active {
+      background: var(--red);
+      border-color: var(--red);
+      color: var(--white);
+    }
+    .parse-db-summary {
+      font-size: 12px;
+      color: var(--gray-600);
+      margin-bottom: 8px;
+    }
+
+    .toast { position: fixed; right: 14px; bottom: 14px; background: #202734; color: #fff; border-radius: 8px; padding: 8px 10px; font-size: 12px; opacity: 0; transform: translateY(10px); transition: 0.2s; pointer-events: none; z-index: 40; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1200px) { .cols-2, .split, .finance-charts, .finance-charts-bottom { grid-template-columns: 1fr; } .news-filters { grid-template-columns: 1fr 1fr auto; } .finance-filters { grid-template-columns: 1fr 1fr 1fr auto; } }
+    @media (max-width: 980px) {
+      body { overflow: auto; }
+      .app { grid-template-columns: 1fr; min-height: 100%; }
+      .sidebar { border-right: 0; border-bottom: 1px solid var(--gray-200); }
+      .menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 8px; }
+      .menu-subitem { padding-left: 14px; }
+      .content { padding: 8px; }
+    }
+    @media (max-width: 760px) {
+      .metrics, .metrics.metrics-2, .cols-3, .profile-grid, .inline-form, .inline-form.news, .news-filters, .news-grid, .donut-layout, .finance-filters { grid-template-columns: 1fr; }
+      .news-card { min-height: 0; }
+      .donut { width: 150px; height: 150px; justify-self: center; }
+      .topbar { align-items: flex-start; }
+    }
+    @media (max-width: 520px) {
+      .modal-actions { justify-content: stretch; }
+      .modal-actions .btn { width: 100%; min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="authScreen" class="auth">
+    <div class="auth-card">
+      <img class="auth-logo" src="./magnapak-logo-big-red.jpg" alt="Логотип Магнапак">
+      <div class="auth-title">Вход в личный кабинет</div>
+      <div class="auth-sub">Демо-версия: у каждого пользователя личный логин и пароль.</div>
+      <form id="loginForm" class="field">
+        <label for="loginInput">Логин</label>
+        <input id="loginInput" required autocomplete="username" placeholder="Введите логин">
+        <label for="passwordInput">Пароль</label>
+        <input id="passwordInput" type="password" required autocomplete="current-password" placeholder="Введите пароль">
+        <button class="btn primary" type="submit">Войти</button>
+      </form>
+      <div class="demo">
+        <div><strong>Демо-доступ:</strong></div>
+        <div>admin / admin123</div>
+        <div>vadim / vadim123</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="app" class="app hidden">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <img class="logo-img" src="./magnapak-logo-big-red.jpg" alt="Логотип Магнапак">
+      </div>
+
+      <nav class="menu" id="menu">
+        <button class="menu-item active" data-page="home">▦ Главная</button>
+        <button class="menu-item" data-page="tasks">☑ Задачи</button>
+        <button class="menu-subitem" data-page="parsing">Парсинг</button>
+        <button class="menu-subitem" data-page="news">Новости</button>
+        <button class="menu-item" data-page="parse-results">▤ Результаты парсинга</button>
+        <button class="menu-item" data-page="finance" id="financeMenuBtn">$ Финансы</button>
+        <button class="menu-item" data-page="users">◌ Пользователи</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="user-mini">
+          <div class="avatar" id="miniAvatar">АД</div>
+          <div class="user-mini-info">
+            <div class="user-name" id="miniName">—</div>
+            <div class="user-role" id="miniRole">—</div>
+          </div>
+        </div>
+        <button class="btn" id="logoutBtn">Выйти</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <div>
+          <div class="top-title" id="pageTitle">Главная</div>
+          <div class="top-sub" id="pageSubtitle">Рабочий стол системы</div>
+        </div>
+        <div class="top-actions">
+          <button class="btn" id="refreshBtn">Обновить</button>
+          <button class="btn hidden" id="parserRegistryTopBtn">Реестр парсеров</button>
+          <button class="btn primary" id="newTaskBtn">+ Новая задача</button>
+          <button class="btn hidden" id="newsListTopBtn">Список источников</button>
+          <button class="btn primary hidden" id="newsAddTopBtn">+ Добавить источник</button>
+        </div>
+      </header>
+
+      <div class="page-area">
+        <section class="page active" id="page-home">
+          <div class="row cols-3">
+            <article class="card">
+              <div class="card-head">
+                <div class="card-title">Сводка по задачам</div>
+                <span class="text-muted" style="font-size:11px">Сегодня</span>
+              </div>
+              <div class="metrics">
+                <div class="metric"><small>Всего</small><strong id="mTotal">0</strong></div>
+                <div class="metric"><small>Запущено</small><strong class="text-red" id="mRunning">0</strong></div>
+                <div class="metric"><small>Выполнено</small><strong class="text-ok" id="mDone">0</strong></div>
+              </div>
+            </article>
+
+            <article class="card" id="homeFinanceCard">
+              <div class="card-head"><div class="card-title">Баланс</div></div>
+              <div class="metrics metrics-2">
+                <div class="metric"><small>Текущий баланс</small><strong class="text-ok" id="homeBalance">₽ 0</strong></div>
+                <div class="metric"><small>Расходы (месяц)</small><strong class="text-red" id="homeExpense">₽ 0</strong></div>
+                <div class="metric" id="homeTokensMetric"><small>Токены API</small><strong id="homeTokens">0</strong></div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <div class="card-title">Активность пользователей</div>
+              </div>
+              <div class="status-list" id="activeUsers"></div>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-head">
+              <div class="card-title">Последние задачи</div>
+              <div class="toolbar">
+                <button class="btn" id="openFilterBtn">Фильтр</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:16%">Дата</th>
+                    <th style="width:12%">Тип</th>
+                    <th style="width:16%">Источник</th>
+                    <th style="width:14%">Метод</th>
+                    <th style="width:12%">Статус</th>
+                    <th style="width:10%" class="fin-col">Токены</th>
+                    <th style="width:10%" class="fin-col">Руб.</th>
+                    <th style="width:10%">Пользователь</th>
+                  </tr>
+                </thead>
+                <tbody id="latestTasksBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section class="page" id="page-tasks">
+          <article class="card">
+            <div class="card-head">
+              <div class="card-title">Все задачи</div>
+              <div class="toolbar">
+                <button class="btn" id="openFilterBtnAll">Фильтр</button>
+                <button class="btn">Экспорт</button>
+                <button class="btn primary" data-open-modal="task">+ Новая задача</button>
+              </div>
+            </div>
+            <div class="metrics">
+              <div class="metric"><small>Всего</small><strong id="taskTotal">0</strong></div>
+              <div class="metric"><small>Запущено</small><strong class="text-red" id="taskRunning">0</strong></div>
+              <div class="metric"><small>Ошибки</small><strong class="text-warn" id="taskErrors">0</strong></div>
+            </div>
+            <div class="table-wrap" style="margin-top:10px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:16%">Дата</th>
+                    <th style="width:12%">Тип</th>
+                    <th style="width:14%">Источник</th>
+                    <th style="width:14%">Метод</th>
+                    <th style="width:12%">Статус</th>
+                    <th style="width:10%" class="fin-col">Токены</th>
+                    <th style="width:10%" class="fin-col">Руб.</th>
+                    <th style="width:12%">Пользователь</th>
+                  </tr>
+                </thead>
+                <tbody id="allTasksBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+        <section class="page" id="page-parsing">
+          <article class="card">
+            <div class="card-head"><div class="card-title">История парсинга</div></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:20%">Дата</th>
+                    <th style="width:24%">Источник</th>
+                    <th style="width:18%">Метод</th>
+                    <th style="width:14%">Статус</th>
+                    <th style="width:10%" class="fin-col">Токены</th>
+                    <th style="width:14%">Пользователь</th>
+                  </tr>
+                </thead>
+                <tbody id="parseHistoryBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+        </section>
+
+        <section class="page" id="page-news">
+          <article class="card">
+            <div class="card-head">
+              <div class="card-title">Источники новостей</div>
+              <div class="toolbar">
+                <button class="btn" id="newsOpenSourcesBtn">Список источников</button>
+              </div>
+            </div>
+            <div class="text-muted" style="font-size:12px;">Подключите источники, чтобы автоматически формировать новостную сводку по целевым типам оборудования МагнаПак.</div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><div class="card-title">Лента новостей для поиска лидов</div></div>
+            <div class="news-filters">
+              <div class="field">
+                <label for="newsFilterQuery">Фильтр по тексту</label>
+                <input id="newsFilterQuery" type="text" placeholder="например: теплообменник, компрессорная, котельная">
+              </div>
+              <div class="field">
+                <label for="newsFilterSource">Источник</label>
+                <select id="newsFilterSource">
+                  <option value="all">Все источники</option>
+                </select>
+              </div>
+              <button class="btn" id="newsFilterResetBtn" type="button">Сбросить</button>
+            </div>
+            <div id="newsFeedGrid" class="news-grid"></div>
+          </article>
+        </section>
+
+        <section class="page" id="page-parse-results">
+          <article class="card">
+            <div class="card-head">
+              <div class="card-title">Результаты парсинга</div>
+              <div class="toolbar">
+                <button class="btn" id="parseResultsRefreshBtn">Обновить</button>
+              </div>
+            </div>
+            <div class="parse-db-tabs" id="parseDbTabs">
+              <button class="btn parse-db-tab active" type="button" data-parse-db-tab="crm">CRM выгрузка</button>
+              <button class="btn parse-db-tab" type="button" data-parse-db-tab="collected">Сбор данных</button>
+              <button class="btn parse-db-tab" type="button" data-parse-db-tab="result">Результат</button>
+            </div>
+            <div class="parse-db-summary" id="parseDbSummary">Загрузка данных...</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:6%">№</th>
+                    <th style="width:16%">Категория</th>
+                    <th style="width:24%">Наименование</th>
+                    <th style="width:12%">ИНН</th>
+                    <th style="width:20%">Сайт</th>
+                    <th style="width:12%">Источник</th>
+                    <th style="width:10%">Дата</th>
+                  </tr>
+                </thead>
+                <tbody id="parseDbBody"></tbody>
+              </table>
+            </div>
+            <div id="parseDbPagination" class="parse-pagination">
+              <button type="button" class="btn" id="parseDbPrevBtn">Назад</button>
+              <span id="parseDbPageInfo" class="parse-pagination-info">Страница 1 из 1</span>
+              <button type="button" class="btn" id="parseDbNextBtn">Вперёд</button>
+            </div>
+          </article>
+        </section>
+
+        <section class="page" id="page-finance">
+          <article class="card finance-controls">
+            <div>
+              <div class="card-title">Период аналитики</div>
+              <div class="period-note">Метрики и графики считаются за выбранный диапазон.</div>
+            </div>
+            <div class="period-switch" id="finPeriodSwitch">
+              <button class="btn" type="button" data-fin-period="7">7 дней</button>
+              <button class="btn active" type="button" data-fin-period="30">30 дней</button>
+              <button class="btn" type="button" data-fin-period="90">90 дней</button>
+            </div>
+          </article>
+          <div class="row cols-3">
+            <article class="metric"><small>Баланс</small><strong class="text-ok" id="finBalance">₽ 0</strong></article>
+            <article class="metric"><small>Расход за период</small><strong class="text-red" id="finExpense">₽ 0</strong></article>
+            <article class="metric"><small>Средний расход на задачу</small><strong id="finAvgCost">₽ 0</strong></article>
+          </div>
+          <article class="card">
+            <div class="finance-filters">
+              <div class="field">
+                <label for="finFilterUser">Пользователь</label>
+                <select id="finFilterUser">
+                  <option value="all">Все пользователи</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="finFilterType">Тип задачи</label>
+                <select id="finFilterType">
+                  <option value="all">Все типы</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="finFilterSource">Источник содержит</label>
+                <input id="finFilterSource" type="text" placeholder="например wiki-prom.ru">
+              </div>
+              <button class="btn" id="finFilterResetBtn" type="button">Сбросить</button>
+            </div>
+          </article>
+          <strong id="finTokens">0</strong>
+          <div class="finance-charts">
+            <article class="card chart-card">
+              <div class="card-head">
+                <div class="card-title" id="finDailyTitle">Динамика расходов (30 дней)</div>
+              </div>
+              <div class="chart-sub">Показывает сумму расходов в рублях по дням.</div>
+              <div id="finDailyChart" class="bar-chart"></div>
+            </article>
+            <article class="card chart-card">
+              <div class="card-head">
+                <div class="card-title">Структура по типам задач</div>
+              </div>
+              <div class="donut-layout">
+                <div id="finTypeDonut" class="donut">
+                  <div class="donut-center">
+                    <strong id="finTypeTotal">₽ 0</strong>
+                    <span>За период</span>
+                  </div>
+                </div>
+                <div id="finTypeLegend" class="legend-list"></div>
+              </div>
+            </article>
+          </div>
+          <div class="finance-charts-bottom">
+            <article class="card chart-card">
+              <div class="card-head">
+                <div class="card-title">Топ источников по расходам</div>
+              </div>
+              <div id="finSourceChart" class="hbar-list"></div>
+            </article>
+            <article class="card chart-card">
+              <div class="card-head">
+                <div class="card-title">Распределение по пользователям</div>
+              </div>
+              <div id="finUserChart" class="hbar-list"></div>
+            </article>
+          </div>
+          <article class="card">
+            <div class="card-head"><div class="card-title">Расходы по задачам</div></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:14%">Дата</th>
+                    <th style="width:12%">Тип</th>
+                    <th style="width:20%">Источник</th>
+                    <th style="width:12%">Метод</th>
+                    <th style="width:10%">Токены</th>
+                    <th style="width:12%">Расход</th>
+                    <th style="width:20%">Пользователь</th>
+                  </tr>
+                </thead>
+                <tbody id="financeBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section class="page" id="page-users">
+          <div class="split">
+            <article class="card">
+              <div class="card-head"><div class="card-title">Личный кабинет</div></div>
+              <div class="profile-grid">
+                <div class="profile-info">
+                  <div class="profile-item"><small>ФИО</small><strong id="profileName">—</strong></div>
+                  <div class="profile-item"><small>Роль</small><strong id="profileRole">—</strong></div>
+                  <div class="profile-item"><small>Логин</small><strong id="profileLogin">—</strong></div>
+                  <div class="profile-item"><small>Email</small><strong id="profileEmail">—</strong></div>
+                </div>
+                <form id="passwordForm" class="profile-info">
+                  <div class="field">
+                    <label for="oldPassword">Текущий пароль</label>
+                    <input id="oldPassword" type="password" required>
+                  </div>
+                  <div class="field">
+                    <label for="newPassword">Новый пароль</label>
+                    <input id="newPassword" type="password" minlength="6" required>
+                  </div>
+                  <button class="btn primary" type="submit">Сменить пароль</button>
+                </form>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <div class="card-title">Пользователи системы</div>
+                <button class="btn" id="inviteBtn">Пригласить</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th style="width:30%">ФИО</th>
+                      <th style="width:18%">Логин</th>
+                      <th style="width:20%">Роль</th>
+                      <th style="width:32%">Email</th>
+                    </tr>
+                  </thead>
+                  <tbody id="usersBody"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="taskModalWrap" class="modal-wrap">
+    <div class="modal">
+      <h3>Новая задача</h3>
+      <form id="taskForm">
+        <div class="field">
+          <label>Тип задачи</label>
+          <div class="field-static" aria-label="Тип задачи">Парсинг</div>
+        </div>
+        <div class="field">
+          <label for="taskSource">Источник</label>
+          <input id="taskSource" required placeholder="rozetka.ua">
+        </div>
+        <div class="field">
+          <label>Метод</label>
+          <div class="field-static" aria-label="Метод">Авто</div>
+        </div>
+        <div class="field">
+          <label>Фильтры по типам оборудования</label>
+          <label class="check-row">
+            <input id="taskFilterSelectAll" type="checkbox" checked>
+            <span>Выбрать все типы</span>
+          </label>
+          <div id="taskFilterList" class="filter-checklist"></div>
+          <div class="filter-hint">По умолчанию выбраны все типы оборудования.</div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" data-close-modal="task">Отмена</button>
+          <button type="submit" class="btn primary">Создать</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="filterModalWrap" class="modal-wrap">
+    <div class="modal">
+      <h3>Фильтры задач</h3>
+      <form id="filterForm">
+        <div class="field">
+          <label for="filterType">Тип</label>
+          <select id="filterType">
+            <option value="all">Все</option>
+            <option value="Парсинг">Парсинг</option>
+            <option value="Новости">Новости</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filterStatus">Статус</label>
+          <select id="filterStatus">
+            <option value="all">Все</option>
+            <option value="run">Запущена</option>
+            <option value="done">Выполнена</option>
+            <option value="err">Ошибка</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filterMethod">Метод</label>
+          <select id="filterMethod">
+            <option value="all">Все</option>
+            <option value="auto">Авто</option>
+            <option value="analysis">Анализ</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filterSource">Источник содержит</label>
+          <input id="filterSource" placeholder="например rozetka">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="resetFilterBtn">Сбросить</button>
+          <button type="button" class="btn" data-close-modal="filter">Отмена</button>
+          <button type="submit" class="btn primary">Применить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="sourcesListModalWrap" class="modal-wrap">
+    <div class="modal sources-list-modal">
+      <h3>Источники новостей</h3>
+      <div id="sourcesList" class="status-list"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close-modal="sourcesList">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="sourceAddModalWrap" class="modal-wrap">
+    <div class="modal">
+      <h3>Добавить источник новостей</h3>
+      <form id="sourceForm">
+        <div class="field">
+          <label for="sourceUrl">URL источника</label>
+          <input id="sourceUrl" type="url" required placeholder="https://example.com/rss">
+        </div>
+        <div class="field">
+          <label for="sourceType">Тип</label>
+          <select id="sourceType">
+            <option>RSS</option>
+            <option>Авто парсинг</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" data-close-modal="sourcesAdd">Закрыть</button>
+          <button type="submit" class="btn primary">Добавить источник</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="newsJobModalWrap" class="modal-wrap">
+    <div class="modal" style="width:min(940px,100%);">
+      <h3>Настройка новостной задачи</h3>
+      <form id="newsJobForm">
+        <div class="field">
+          <label for="newsJobDescription">Описание задачи (какие новости нужны)</label>
+          <textarea id="newsJobDescription" placeholder="Например: новости о поставщиках промышленного оборудования, тендерах, запуске новых производств и расширении мощностей."></textarea>
+        </div>
+        <div class="inline-form" style="grid-template-columns:1.45fr 0.75fr;">
+          <div class="field">
+            <label for="newsJobSourceUrl">Источник для сбора (опционально)</label>
+            <input id="newsJobSourceUrl" type="url" placeholder="https://example.com/rss">
+          </div>
+          <div class="field">
+            <label for="newsJobSourceType">Тип источника</label>
+            <select id="newsJobSourceType">
+              <option>RSS</option>
+              <option>Авто парсинг</option>
+            </select>
+          </div>
+        </div>
+        <div class="inline-form news">
+          <div class="field">
+            <label for="newsJobMode">Режим</label>
+            <select id="newsJobMode">
+              <option value="auto">Авто</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="newsJobFrequency">Периодичность</label>
+            <select id="newsJobFrequency">
+              <option>Каждые 30 минут</option>
+              <option>Каждый час</option>
+              <option>Каждые 3 часа</option>
+              <option>Раз в день</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="newsJobTime">Время сводки</label>
+            <input id="newsJobTime" type="time" value="09:00" required>
+          </div>
+        </div>
+        <div class="field">
+          <label>Фильтры по типам оборудования</label>
+          <label class="check-row">
+            <input id="newsPresetSelectAll" type="checkbox" checked>
+            <span>Выбрать все типы</span>
+          </label>
+          <div id="newsPresetList" class="filter-checklist"></div>
+          <div class="filter-hint">По умолчанию выбраны все типы оборудования.</div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" data-close-modal="newsJob">Отмена</button>
+          <button type="submit" class="btn primary">Сохранить задачу</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="parseResultModalWrap" class="modal-wrap">
+    <div class="modal" style="width:min(980px,100%);">
+      <h3 id="parseResultTitle">Результаты парсинга</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:6%">№</th>
+              <th style="width:16%">Категория</th>
+              <th style="width:28%">Наименование</th>
+              <th style="width:14%">ИНН</th>
+              <th style="width:16%">Выручка</th>
+              <th style="width:20%">Сайт</th>
+            </tr>
+          </thead>
+          <tbody id="parseResultBody"></tbody>
+        </table>
+      </div>
+      <div id="parseResultPagination" class="parse-pagination hidden">
+        <button type="button" class="btn" id="parseResultPrevBtn">Назад</button>
+        <span id="parseResultPageInfo" class="parse-pagination-info">Страница 1 из 1</span>
+        <button type="button" class="btn" id="parseResultNextBtn">Вперёд</button>
+      </div>
+      <div id="parseCategoryTools" class="parse-category-tools hidden">
+        <div id="parseCategoryHint" class="parse-category-note">Выберите категории для запуска отдельных задач парсинга.</div>
+        <label class="check-row">
+          <input id="parseSelectAllCategories" type="checkbox">
+          <span>Выбрать все категории</span>
+        </label>
+        <div class="modal-actions" style="margin-top:0;">
+          <button type="button" class="btn primary" id="parseRunSelectedBtn">Запустить выбранные категории</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn primary" id="exportToSheetBtn">Выгрузить в Google Sheets</button>
+        <button type="button" class="btn" data-close-modal="parseResult">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="parserRegistryModalWrap" class="modal-wrap">
+    <div class="modal" style="width:min(1080px,100%);">
+      <h3>Реестр парсеров</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:20%">Домен</th>
+              <th style="width:12%">Тип</th>
+              <th style="width:10%">Статус</th>
+              <th style="width:8%">Активен</th>
+              <th style="width:8%">Скрипт</th>
+              <th style="width:12%">Успех / Ошибки</th>
+              <th style="width:14%">Обновлён</th>
+              <th style="width:16%">Заметка</th>
+            </tr>
+          </thead>
+          <tbody id="parserRegistryModalBody"></tbody>
+        </table>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="parserRegistryModalRefreshBtn">Обновить</button>
+        <button type="button" class="btn primary" id="parserRegistryModalAddBtn">+ Домен</button>
+        <button type="button" class="btn" data-close-modal="parserRegistry">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="parserSiteModalWrap" class="modal-wrap">
+    <div class="modal" style="width:min(980px,100%);">
+      <h3>Настройка парсера домена</h3>
+      <form id="parserSiteForm">
+        <div class="inline-form">
+          <div class="field">
+            <label for="parserDomain">Домен</label>
+            <input id="parserDomain" required placeholder="example.com">
+          </div>
+          <div class="field">
+            <label for="parserKind">Тип парсера</label>
+            <select id="parserKind">
+              <option value="custom_script">custom_script</option>
+              <option value="ai_draft">ai_draft</option>
+              <option value="builtin">builtin</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="parserStatus">Статус</label>
+            <select id="parserStatus">
+              <option value="active">active</option>
+              <option value="draft">draft</option>
+              <option value="error">error</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="check-row">
+            <input id="parserIsActive" type="checkbox" checked>
+            <span>Использовать этот парсер при запуске задач</span>
+          </label>
+        </div>
+
+        <div class="field">
+          <label for="parserNotes">Заметка</label>
+          <textarea id="parserNotes" placeholder="Комментарий по домену и состоянию парсера"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="parserScriptCode">Код скрипта (функция parse)</label>
+          <textarea id="parserScriptCode" class="script-editor" placeholder="def parse(url, html, domain): ..."></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn" id="parserGenerateDraftBtn">Сгенерировать draft</button>
+          <button type="button" class="btn" data-close-modal="parserSite">Отмена</button>
+          <button type="submit" class="btn primary">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="userProfileModalWrap" class="modal-wrap">
+    <div class="modal" style="width:min(940px,100%);">
+      <h3 id="userProfileTitle">Профиль пользователя</h3>
+      <div class="profile-grid">
+        <div class="profile-info">
+          <div class="profile-item"><small>ФИО</small><strong id="upName">—</strong></div>
+          <div class="profile-item"><small>Роль</small><strong id="upRole">—</strong></div>
+          <div class="profile-item"><small>Логин</small><strong id="upLogin">—</strong></div>
+          <div class="profile-item"><small>Email</small><strong id="upEmail">—</strong></div>
+        </div>
+        <div class="profile-info">
+          <div class="profile-item"><small>Всего задач</small><strong id="upTotal">0</strong></div>
+          <div class="profile-item"><small>Запущено / Выполнено / Ошибки</small><strong id="upStatus">0 / 0 / 0</strong></div>
+          <div class="profile-item" id="upSpendRow"><small>Токены / Расход</small><strong id="upSpend">0 / ₽ 0,00</strong></div>
+          <div class="profile-item"><small>Найдено лидов (парсинг)</small><strong id="upLeads">0</strong></div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:20%">Дата</th>
+              <th style="width:16%">Тип</th>
+              <th style="width:24%">Источник</th>
+              <th style="width:16%">Статус</th>
+                <th style="width:12%" class="fin-col">Токены</th>
+                <th style="width:12%" class="fin-col">Руб.</th>
+            </tr>
+          </thead>
+          <tbody id="userProfileTasksBody"></tbody>
+        </table>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close-modal="userProfile">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="text/plain" id="legacy-local-storage-script">
+    const storageKeys = {
+      users: "magnapak_users_v3",
+      session: "magnapak_session_v3",
+      tasks: "magnapak_tasks_v3",
+      newsJobs: "magnapak_news_jobs_v3",
+      newsSources: "magnapak_news_sources_v3",
+      newsFeed: "magnapak_news_feed_v3",
+      parseResults: "magnapak_parse_results_v3"
+    };
+
+    const defaultUsers = [
+      {
+        login: "admin",
+        password: "admin123",
+        name: "Андрей Дмитренко",
+        role: "Администратор",
+        email: "admin@magnapak.ru",
+        initials: "АД",
+        stats: { balance: "₽ 86 232", expense: "₽ 24 180", tokens: "512 000" }
+      },
+      {
+        login: "manager",
+        password: "manager123",
+        name: "Илья Козлов",
+        role: "Менеджер",
+        email: "manager@magnapak.ru",
+        initials: "ИК",
+        stats: { balance: "₽ 64 410", expense: "₽ 15 330", tokens: "319 000" }
+      },
+      {
+        login: "analyst",
+        password: "analyst123",
+        name: "Катерина Синицкая",
+        role: "Аналитик",
+        email: "analyst@magnapak.ru",
+        initials: "КС",
+        stats: { balance: "₽ 44 700", expense: "₽ 9 840", tokens: "182 000" }
+      }
+    ];
+
+    const defaultTasks = [
+      { id: "t1", date: "09.04.2026 08:12", type: "Парсинг", source: "rozetka.ua", method: "ai", status: "run", tokens: "4 200", cost: "−18,90", user: "Андрей Д.", owner: "admin" },
+      { id: "t2", date: "08.04.2026 19:46", type: "Парсинг", source: "prom.ua/tools", method: "script", status: "done", tokens: "2 100", cost: "−8,45", user: "Илья К.", owner: "manager" },
+      { id: "t3", date: "08.04.2026 14:20", type: "Парсинг", source: "olx.ua", method: "script", status: "err", tokens: "—", cost: "—", user: "Катерина С.", owner: "analyst" },
+      { id: "t4", date: "07.04.2026 11:30", type: "Новости", source: "forbes.ua/rss", method: "auto", status: "done", tokens: "1 850", cost: "−8,33", user: "Андрей Д.", owner: "admin" },
+      { id: "t5", date: "07.04.2026 09:30", type: "Парсинг", source: "wiki.prom.ua", method: "ai", status: "done", tokens: "6 100", cost: "−27,45", user: "Андрей Д.", owner: "admin" }
+    ];
+
+    const defaultNewsJobs = [
+      {
+        title: "Новости о маркетплейсах и инструментах",
+        description: "Отслеживать новости о поставщиках, тендерах и комиссиях маркетплейсов.",
+        frequency: "Каждый час",
+        mode: "auto",
+        owner: "admin"
+      }
+    ];
+
+    const defaultNewsSources = [
+      { url: "https://forbes.ua/rss", type: "RSS" },
+      { url: "https://mind.ua/rss", type: "RSS" },
+      { url: "https://ain.ua", type: "Сайт" }
+    ];
+
+    const defaultNewsFeed = [
+      { title: "Рынок электроинструмента вырос на 23% в Q1 2026", text: "Производители расширяют B2B-канал, растет спрос на упаковку для оптовых отгрузок.", source: "Forbes · 2 часа назад", image: "https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1200&q=70" },
+      { title: "Новые дистрибьюторы Bosch и Makita выходят на рынок", text: "Запуск складских площадок открывает новые возможности для упаковочных подрядчиков.", source: "mind.ua · 5 часов назад", image: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=1200&q=70" },
+      { title: "Маркетплейсы меняют условия комиссий", text: "Компании перестраивают коммерческую модель и ищут новых партнёров для B2B-логистики.", source: "delo.ua · вчера", image: "https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=1200&q=70" }
+    ];
+
+    const defaultParseResults = {
+      t1: [
+        { n: 1, cat: "Электроинструмент", name: "ООО ТехИнструмент", inn: "7704123456", rev: "₽ 142 млн", site: "https://techinstrument.ru" },
+        { n: 2, cat: "Стройматериалы", name: "ООО СтройМаркет Групп", inn: "7722456789", rev: "₽ 88 млн", site: "https://stroymarket-group.ru" },
+        { n: 3, cat: "Оптовая торговля", name: "ООО ПрофСнаб", inn: "7701987654", rev: "₽ 57 млн", site: "https://profsnab.ru" }
+      ],
+      t2: [
+        { n: 1, cat: "Инструменты", name: "ИП Славянский Инструмент", inn: "540311223344", rev: "₽ 25 млн", site: "https://slavtool.ru" },
+        { n: 2, cat: "Оборудование", name: "ООО СеверТул", inn: "7812456781", rev: "₽ 71 млн", site: "https://severtool.ru" }
+      ],
+      t5: [
+        { n: 1, cat: "Производство", name: "ООО ПромКомплект", inn: "6658123456", rev: "₽ 94 млн", site: "https://promkomplekt.ru" },
+        { n: 2, cat: "B2B-дистрибуция", name: "ООО Индастри Лайн", inn: "6670456123", rev: "₽ 121 млн", site: "https://industry-line.ru" }
+      ]
+    };
+
+    let users = [];
+    let tasks = [];
+    let newsJobs = [];
+    let newsSources = [];
+    let newsFeed = [];
+    let parseResults = {};
+    let currentUser = null;
+    let taskFilter = { type: "all", status: "all", method: "all", source: "" };
+
+    function clone(value) {
+      return JSON.parse(JSON.stringify(value));
+    }
+
+    function readData(key, fallback) {
+      const raw = localStorage.getItem(key);
+      if (!raw) return clone(fallback);
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return clone(fallback);
+      }
+    }
+
+    function writeData(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function saveAll() {
+      writeData(storageKeys.users, users);
+      writeData(storageKeys.tasks, tasks);
+      writeData(storageKeys.newsJobs, newsJobs);
+      writeData(storageKeys.newsSources, newsSources);
+      writeData(storageKeys.newsFeed, newsFeed);
+      writeData(storageKeys.parseResults, parseResults);
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function isAdmin() {
+      return currentUser && currentUser.role === "Администратор";
+    }
+
+    function shortUserName(name) {
+      const parts = name.split(" ").filter(Boolean);
+      if (parts.length < 2) return name;
+      return `${parts[0]} ${parts[1][0]}.`;
+    }
+
+    function nowString() {
+      const d = new Date();
+      const p = (n) => String(n).padStart(2, "0");
+      return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function parseCost(value) {
+      if (!value || value === "—") return 0;
+      const clean = value.replace("−", "-").replace(/[₽\s]/g, "").replace(",", ".");
+      const num = Number(clean);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function parseTokens(value) {
+      if (!value || value === "—") return 0;
+      const num = Number(value.replace(/\s/g, ""));
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function formatRub(value) {
+      const sign = value < 0 ? "−" : "";
+      const abs = Math.abs(value).toFixed(2).replace(".", ",");
+      return `${sign}${abs}`;
+    }
+
+    function guessOwner(task) {
+      if (task.owner) return task.owner;
+      if (task.user && task.user.includes("Илья")) return "manager";
+      if (task.user && task.user.includes("Катерина")) return "analyst";
+      return "admin";
+    }
+
+    function ensureTaskId(task, index) {
+      return task.id || `t_auto_${Date.now()}_${index}`;
+    }
+
+    function getVisibleTasks() {
+      const base = isAdmin() ? tasks : tasks.filter((task) => task.owner === currentUser.login);
+      return base.filter((task) => {
+        if (taskFilter.type !== "all" && task.type !== taskFilter.type) return false;
+        if (taskFilter.status !== "all" && task.status !== taskFilter.status) return false;
+        if (taskFilter.method !== "all" && task.method !== taskFilter.method) return false;
+        if (taskFilter.source && !task.source.toLowerCase().includes(taskFilter.source.toLowerCase())) return false;
+        return true;
+      });
+    }
+
+    function formatMethod(method) {
+      if (method === "ai") return "<span class='tag ai'>ИИ</span>";
+      if (method === "auto") return "<span class='tag auto'>Авто</span>";
+      return "<span class='tag'>Скрипт</span>";
+    }
+
+    function formatStatus(status) {
+      const map = {
+        run: "<span class='badge run'>Запущена</span>",
+        done: "<span class='badge done'>Выполнена</span>",
+        err: "<span class='badge err'>Ошибка</span>"
+      };
+      return map[status] || map.run;
+    }
+    function renderHomeAndStats() {
+      const visible = getVisibleTasks();
+      const total = visible.length;
+      const running = visible.filter((t) => t.status === "run").length;
+      const done = visible.filter((t) => t.status === "done").length;
+      const errors = visible.filter((t) => t.status === "err").length;
+      const spent = visible.reduce((acc, t) => acc + Math.abs(parseCost(t.cost)), 0);
+      const tokens = visible.reduce((acc, t) => acc + parseTokens(t.tokens), 0);
+
+      document.getElementById("homeBalance").textContent = currentUser.stats.balance;
+      document.getElementById("homeExpense").textContent = `₽ ${spent.toLocaleString("ru-RU")}`;
+      document.getElementById("homeTokens").textContent = tokens.toLocaleString("ru-RU");
+
+      document.getElementById("mTotal").textContent = total;
+      document.getElementById("mRunning").textContent = running;
+      document.getElementById("mDone").textContent = done;
+
+      document.getElementById("taskTotal").textContent = total;
+      document.getElementById("taskRunning").textContent = running;
+      document.getElementById("taskErrors").textContent = errors;
+    }
+
+    function renderActiveUsers() {
+      const container = document.getElementById("activeUsers");
+      container.innerHTML = "";
+      const list = isAdmin() ? users : [currentUser];
+      list.forEach((u, idx) => {
+        container.insertAdjacentHTML(
+          "beforeend",
+          `<div class='status-row'><span class='dot ${idx < 2 ? "on" : ""}'></span><div class='status-main'><div class='status-name'>${u.name}</div><div class='status-task'>${idx < 2 ? "Работает в системе" : "Неактивен"}</div></div></div>`
+        );
+      });
+    }
+
+    function renderTasksTables() {
+      const latestBody = document.getElementById("latestTasksBody");
+      const allBody = document.getElementById("allTasksBody");
+      const parseBody = document.getElementById("parseHistoryBody");
+      latestBody.innerHTML = "";
+      allBody.innerHTML = "";
+      parseBody.innerHTML = "";
+
+      const visible = getVisibleTasks();
+
+      visible.forEach((task) => {
+        allBody.insertAdjacentHTML(
+          "beforeend",
+          `<tr><td class='text-muted'>${task.date}</td><td>${task.type}</td><td>${task.source}</td><td>${formatMethod(task.method)}</td><td>${formatStatus(task.status)}</td><td class='text-muted'>${task.tokens}</td><td class='${task.cost.startsWith("−") ? "text-red" : "text-ok"}'>${task.cost}</td><td class='text-muted'>${task.user}</td></tr>`
+        );
+      });
+
+      visible.slice(0, 5).forEach((task) => {
+        latestBody.insertAdjacentHTML(
+          "beforeend",
+          `<tr><td class='text-muted'>${task.date}</td><td>${task.type}</td><td>${task.source}</td><td>${formatMethod(task.method)}</td><td>${formatStatus(task.status)}</td><td class='text-muted'>${task.tokens}</td><td class='${task.cost.startsWith("−") ? "text-red" : "text-ok"}'>${task.cost}</td><td class='text-muted'>${task.user}</td></tr>`
+        );
+      });
+
+      visible.filter((task) => task.type === "Парсинг").forEach((task) => {
+        parseBody.insertAdjacentHTML(
+          "beforeend",
+          `<tr data-task-id='${task.id}'><td class='text-muted'>${task.date}</td><td>${task.source}</td><td>${formatMethod(task.method)}</td><td>${formatStatus(task.status)}</td><td class='text-muted'>${task.tokens}</td><td class='text-muted'>${task.user}</td></tr>`
+        );
+      });
+    }
+
+    function renderNews() {
+      const feed = document.getElementById("newsFeedGrid");
+      feed.innerHTML = "";
+      newsFeed.forEach((item) => {
+        const text = item.text || "Краткое описание новости для оценки потенциального лида.";
+        const image = item.image || "https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1200&q=70";
+        feed.insertAdjacentHTML(
+          "beforeend",
+          `<article class='news-card'><img src='${image}' alt='news'><div class='news-card-body'><div class='news-card-title'>${item.title}</div><div class='news-card-text'>${text}</div><div class='news-card-meta'>${item.source}</div></div></article>`
+        );
+      });
+      renderSourcesModal();
+    }
+
+    function renderSourcesModal() {
+      const list = document.getElementById("sourcesList");
+      list.innerHTML = "";
+      newsSources.forEach((item) => {
+        list.insertAdjacentHTML(
+          "beforeend",
+          `<div class='status-row'><span class='dot on'></span><div class='status-main'><div class='status-name'>${item.url}</div><div class='status-task'>${item.type}</div></div></div>`
+        );
+      });
+    }
+
+    function renderFinance() {
+      const body = document.getElementById("financeBody");
+      body.innerHTML = "";
+      const source = isAdmin() ? tasks : tasks.filter((task) => task.owner === currentUser.login);
+      const expenseTotal = source.reduce((acc, task) => acc + Math.abs(parseCost(task.cost)), 0);
+      const tokenTotal = source.reduce((acc, task) => acc + parseTokens(task.tokens), 0);
+      document.getElementById("finBalance").textContent = currentUser.stats.balance;
+      document.getElementById("finExpense").textContent = `₽ ${expenseTotal.toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById("finTokens").textContent = tokenTotal.toLocaleString("ru-RU");
+      source.filter((task) => task.cost && task.cost !== "—").forEach((task) => {
+        body.insertAdjacentHTML(
+          "beforeend",
+          `<tr><td class='text-muted'>${task.date}</td><td>${task.type}</td><td>${task.source}</td><td>${formatMethod(task.method)}</td><td class='text-muted'>${task.tokens}</td><td class='${task.cost.startsWith("−") ? "text-red" : "text-ok"}'>${task.cost}</td><td class='text-muted'>${task.user}</td></tr>`
+        );
+      });
+      if (!body.children.length) {
+        body.insertAdjacentHTML("beforeend", "<tr><td colspan='7' class='text-muted'>Пока нет задач с затратами.</td></tr>");
+      }
+    }
+
+    function renderUsers() {
+      const body = document.getElementById("usersBody");
+      body.innerHTML = "";
+      users.forEach((u) => {
+        body.insertAdjacentHTML(
+          "beforeend",
+          `<tr data-user-login='${u.login}'><td>${u.name}</td><td class='text-muted'>${u.login}</td><td>${u.role}</td><td class='text-muted'>${u.email}</td></tr>`
+        );
+      });
+    }
+
+    function renderProfile() {
+      document.getElementById("miniAvatar").textContent = currentUser.initials;
+      document.getElementById("miniName").textContent = currentUser.name;
+      document.getElementById("miniRole").textContent = currentUser.role;
+
+      document.getElementById("profileName").textContent = currentUser.name;
+      document.getElementById("profileRole").textContent = currentUser.role;
+      document.getElementById("profileLogin").textContent = currentUser.login;
+      document.getElementById("profileEmail").textContent = currentUser.email;
+    }
+
+    function renderFinanceVisibility() {
+      const financeBtn = document.getElementById("financeMenuBtn");
+      if (isAdmin()) {
+        financeBtn.classList.remove("hidden");
+      } else {
+        financeBtn.classList.add("hidden");
+        if (document.getElementById("page-finance").classList.contains("active")) {
+          switchPage("home");
+        }
+      }
+    }
+
+    function renderAll() {
+      renderProfile();
+      renderFinanceVisibility();
+      updateTopActions();
+      renderHomeAndStats();
+      renderActiveUsers();
+      renderTasksTables();
+      renderNews();
+      renderUsers();
+      if (isAdmin()) renderFinance();
+    }
+
+    function switchPage(page) {
+      if (page === "finance" && !isAdmin()) {
+        showToast("Раздел финансов доступен только администратору");
+        page = "home";
+      }
+
+      document.querySelectorAll(".page").forEach((node) => node.classList.remove("active"));
+      document.querySelectorAll(".menu-item, .menu-subitem").forEach((node) => node.classList.remove("active"));
+
+      const target = document.getElementById(`page-${page}`);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll(`[data-page='${page}']`).forEach((node) => node.classList.add("active"));
+      if (page === "parsing" || page === "news") {
+        document.querySelector("[data-page='tasks']")?.classList.add("active");
+      }
+
+      const titles = {
+        home: ["Главная", "Рабочий стол системы"],
+        tasks: ["Задачи", "Общая статистика задач"],
+        parsing: ["Парсинг", "Новые и текущие задачи парсинга"],
+        news: ["Новости", "Новостные задачи и лента"],
+        finance: ["Финансы", "Детальная аналитика расходов в рублях"],
+        users: ["Пользователи", "Личные кабинеты и доступы"]
+      };
+      const data = titles[page] || titles.home;
+      document.getElementById("pageTitle").textContent = data[0];
+      document.getElementById("pageSubtitle").textContent = data[1];
+      updateTopActions(page);
+    }
+
+    function updateTopActions(page) {
+      const currentPage = page || document.querySelector(".page.active")?.id?.replace("page-", "") || "home";
+      const newTaskBtn = document.getElementById("newTaskBtn");
+      const refreshBtn = document.getElementById("refreshBtn");
+      const listBtn = document.getElementById("newsListTopBtn");
+      const addBtn = document.getElementById("newsAddTopBtn");
+      refreshBtn.classList.remove("hidden");
+      if (["home", "news", "finance", "users"].includes(currentPage)) {
+        newTaskBtn.classList.add("hidden");
+        if (currentPage === "news") {
+          listBtn.classList.remove("hidden");
+          addBtn.classList.remove("hidden");
+        } else {
+          listBtn.classList.add("hidden");
+          addBtn.classList.add("hidden");
+        }
+      } else {
+        newTaskBtn.classList.remove("hidden");
+        listBtn.classList.add("hidden");
+        addBtn.classList.add("hidden");
+      }
+    }
+
+    function openTaskModal() {
+      document.getElementById("taskModalWrap").classList.add("show");
+      document.getElementById("taskSource").focus();
+    }
+
+    function closeTaskModal() {
+      document.getElementById("taskModalWrap").classList.remove("show");
+    }
+
+    function openFilterModal() {
+      document.getElementById("filterType").value = taskFilter.type;
+      document.getElementById("filterStatus").value = taskFilter.status;
+      document.getElementById("filterMethod").value = taskFilter.method;
+      document.getElementById("filterSource").value = taskFilter.source;
+      document.getElementById("filterModalWrap").classList.add("show");
+    }
+
+    function closeFilterModal() {
+      document.getElementById("filterModalWrap").classList.remove("show");
+    }
+
+    function openSourcesModal() {
+      renderSourcesModal();
+      document.getElementById("sourcesListModalWrap").classList.add("show");
+    }
+
+    function closeSourcesModal() {
+      document.getElementById("sourcesListModalWrap").classList.remove("show");
+    }
+
+    function openSourceAddModal() {
+      document.getElementById("sourceAddModalWrap").classList.add("show");
+      document.getElementById("sourceUrl").focus();
+    }
+
+    function closeSourceAddModal() {
+      document.getElementById("sourceAddModalWrap").classList.remove("show");
+    }
+
+    function closeParseResultModal() {
+      document.getElementById("parseResultModalWrap").classList.remove("show");
+    }
+
+    function closeUserProfileModal() {
+      document.getElementById("userProfileModalWrap").classList.remove("show");
+    }
+
+    function openUserProfileModal(login) {
+      const user = users.find((u) => u.login === login);
+      if (!user) return;
+      const userTasks = tasks.filter((task) => task.owner === user.login);
+      const total = userTasks.length;
+      const running = userTasks.filter((task) => task.status === "run").length;
+      const done = userTasks.filter((task) => task.status === "done").length;
+      const err = userTasks.filter((task) => task.status === "err").length;
+      const spent = userTasks.reduce((acc, task) => acc + Math.abs(parseCost(task.cost)), 0);
+      const tokens = userTasks.reduce((acc, task) => acc + parseTokens(task.tokens), 0);
+      const leads = userTasks
+        .filter((task) => task.type === "Парсинг")
+        .reduce((acc, task) => acc + ((parseResults[task.id] || []).length), 0);
+
+      document.getElementById("userProfileTitle").textContent = `Профиль: ${user.name}`;
+      document.getElementById("upName").textContent = user.name;
+      document.getElementById("upRole").textContent = user.role;
+      document.getElementById("upLogin").textContent = user.login;
+      document.getElementById("upEmail").textContent = user.email;
+      document.getElementById("upTotal").textContent = String(total);
+      document.getElementById("upStatus").textContent = `${running} / ${done} / ${err}`;
+      document.getElementById("upSpend").textContent = `${tokens.toLocaleString("ru-RU")} / ₽ ${spent.toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById("upLeads").textContent = String(leads);
+
+      const body = document.getElementById("userProfileTasksBody");
+      body.innerHTML = "";
+      userTasks.slice(0, 10).forEach((task) => {
+        body.insertAdjacentHTML(
+          "beforeend",
+          `<tr><td class='text-muted'>${task.date}</td><td>${task.type}</td><td>${task.source}</td><td>${formatStatus(task.status)}</td><td class='text-muted'>${task.tokens}</td><td class='${task.cost.startsWith("−") ? "text-red" : "text-ok"}'>${task.cost}</td></tr>`
+        );
+      });
+      if (!body.children.length) {
+        body.insertAdjacentHTML("beforeend", "<tr><td colspan='6' class='text-muted'>У пользователя пока нет задач.</td></tr>");
+      }
+
+      document.getElementById("userProfileModalWrap").classList.add("show");
+    }
+
+    function buildDemoLeads(source) {
+      return [
+        { n: 1, cat: "Электроинструмент", name: `${source} Проф Групп`, inn: "7704123456", rev: "₽ 96 млн", site: `https://${source}` },
+        { n: 2, cat: "Стройматериалы", name: `${source} Снаб`, inn: "7711456789", rev: "₽ 54 млн", site: `https://${source}/b2b` },
+        { n: 3, cat: "Оптовая торговля", name: `${source} Трейд`, inn: "7722987654", rev: "₽ 37 млн", site: `https://${source}/contacts` }
+      ];
+    }
+
+    function openParseResultModal(taskId) {
+      const task = tasks.find((item) => item.id === taskId);
+      if (!task) return;
+      if (!parseResults[taskId]) {
+        parseResults[taskId] = buildDemoLeads(task.source);
+        saveAll();
+      }
+      const rows = parseResults[taskId];
+      const body = document.getElementById("parseResultBody");
+      body.innerHTML = "";
+      rows.forEach((row) => {
+        body.insertAdjacentHTML(
+          "beforeend",
+          `<tr><td>${row.n}</td><td>${row.cat}</td><td>${row.name}</td><td>${row.inn}</td><td>${row.rev}</td><td><a href='${row.site}' target='_blank' rel='noopener noreferrer'>${row.site}</a></td></tr>`
+        );
+      });
+      document.getElementById("parseResultTitle").textContent = `Результаты парсинга: ${task.source}`;
+      document.getElementById("parseResultModalWrap").classList.add("show");
+    }
+
+    function initData() {
+      users = readData(storageKeys.users, defaultUsers);
+      tasks = readData(storageKeys.tasks, defaultTasks);
+      newsJobs = readData(storageKeys.newsJobs, defaultNewsJobs);
+      newsSources = readData(storageKeys.newsSources, defaultNewsSources);
+      newsFeed = readData(storageKeys.newsFeed, defaultNewsFeed);
+      parseResults = readData(storageKeys.parseResults, defaultParseResults);
+
+      tasks = tasks.map((task, index) => ({ ...task, id: ensureTaskId(task, index), owner: guessOwner(task) }));
+      saveAll();
+    }
+
+    function bootstrapSession() {
+      const saved = localStorage.getItem(storageKeys.session);
+      if (!saved) return;
+      const user = users.find((u) => u.login === saved);
+      if (!user) return;
+      currentUser = user;
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("app").classList.remove("hidden");
+      renderAll();
+      switchPage("home");
+    }
+
+    function setupEvents() {
+      document.getElementById("loginForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const login = document.getElementById("loginInput").value.trim();
+        const password = document.getElementById("passwordInput").value.trim();
+        const user = users.find((u) => u.login === login && u.password === password);
+        if (!user) {
+          showToast("Неверный логин или пароль");
+          return;
+        }
+        currentUser = user;
+        localStorage.setItem(storageKeys.session, currentUser.login);
+        document.getElementById("authScreen").classList.add("hidden");
+        document.getElementById("app").classList.remove("hidden");
+        renderAll();
+        switchPage("home");
+        showToast(`Добро пожаловать, ${currentUser.name}`);
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        localStorage.removeItem(storageKeys.session);
+        currentUser = null;
+        document.getElementById("app").classList.add("hidden");
+        document.getElementById("authScreen").classList.remove("hidden");
+        document.getElementById("loginForm").reset();
+        showToast("Вы вышли из системы");
+      });
+
+      document.getElementById("menu").addEventListener("click", (event) => {
+        const item = event.target.closest("[data-page]");
+        if (!item) return;
+        switchPage(item.dataset.page);
+      });
+
+      document.getElementById("refreshBtn").addEventListener("click", () => {
+        renderAll();
+        showToast("Данные обновлены");
+      });
+
+      document.getElementById("newTaskBtn").addEventListener("click", openTaskModal);
+      document.querySelectorAll("[data-open-modal='task']").forEach((btn) => btn.addEventListener("click", openTaskModal));
+      document.querySelectorAll("[data-close-modal='task']").forEach((btn) => btn.addEventListener("click", closeTaskModal));
+      document.getElementById("taskModalWrap").addEventListener("click", (event) => {
+        if (event.target.id === "taskModalWrap") closeTaskModal();
+      });
+
+      document.getElementById("openFilterBtn").addEventListener("click", openFilterModal);
+      document.getElementById("openFilterBtnAll").addEventListener("click", openFilterModal);
+      document.querySelectorAll("[data-close-modal='filter']").forEach((btn) => btn.addEventListener("click", closeFilterModal));
+      document.getElementById("filterModalWrap").addEventListener("click", (event) => {
+        if (event.target.id === "filterModalWrap") closeFilterModal();
+      });
+
+      document.getElementById("newsListTopBtn").addEventListener("click", openSourcesModal);
+      document.getElementById("newsAddTopBtn").addEventListener("click", openSourceAddModal);
+      document.querySelectorAll("[data-close-modal='sourcesList']").forEach((btn) => btn.addEventListener("click", closeSourcesModal));
+      document.getElementById("sourcesListModalWrap").addEventListener("click", (event) => {
+        if (event.target.id === "sourcesListModalWrap") closeSourcesModal();
+      });
+      document.querySelectorAll("[data-close-modal='sourcesAdd']").forEach((btn) => btn.addEventListener("click", closeSourceAddModal));
+      document.getElementById("sourceAddModalWrap").addEventListener("click", (event) => {
+        if (event.target.id === "sourceAddModalWrap") closeSourceAddModal();
+      });
+
+      document.querySelectorAll("[data-close-modal='parseResult']").forEach((btn) => btn.addEventListener("click", closeParseResultModal));
+      document.getElementById("parseResultModalWrap").addEventListener("click", (event) => {
+        if (event.target.id === "parseResultModalWrap") closeParseResultModal();
+      });
+      document.querySelectorAll("[data-close-modal='userProfile']").forEach((btn) => btn.addEventListener("click", closeUserProfileModal));
+      document.getElementById("userProfileModalWrap").addEventListener("click", (event) => {
+        if (event.target.id === "userProfileModalWrap") closeUserProfileModal();
+      });
+
+      document.getElementById("taskForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const source = document.getElementById("taskSource").value.trim();
+        if (!source) return;
+        const id = `t_${Date.now()}`;
+        const type = "Парсинг";
+        const method = "auto";
+        tasks.unshift({
+          id,
+          date: nowString(),
+          type,
+          source,
+          method,
+          status: "run",
+          tokens: "—",
+          cost: "—",
+          user: shortUserName(currentUser.name),
+          owner: currentUser.login
+        });
+        if (type === "Парсинг") {
+          parseResults[id] = buildDemoLeads(source);
+        }
+        saveAll();
+        renderAll();
+        event.target.reset();
+        closeTaskModal();
+        showToast("Новая задача создана");
+      });
+
+      document.getElementById("parseForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const url = document.getElementById("parseUrl").value.trim();
+        if (!url) return;
+        let host = url;
+        try { host = new URL(url).hostname; } catch {}
+        const id = `t_${Date.now()}`;
+        tasks.unshift({
+          id,
+          date: nowString(),
+          type: "Парсинг",
+          source: host,
+          method: document.getElementById("parseMode").value,
+          status: "run",
+          tokens: "—",
+          cost: "—",
+          user: shortUserName(currentUser.name),
+          owner: currentUser.login
+        });
+        parseResults[id] = buildDemoLeads(host);
+        saveAll();
+        renderAll();
+        event.target.reset();
+        showToast("Задача парсинга добавлена");
+      });
+
+      document.getElementById("parseHistoryBody").addEventListener("click", (event) => {
+        const row = event.target.closest("tr[data-task-id]");
+        if (!row) return;
+        openParseResultModal(row.dataset.taskId);
+      });
+
+      document.getElementById("usersBody").addEventListener("click", (event) => {
+        const row = event.target.closest("tr[data-user-login]");
+        if (!row) return;
+        openUserProfileModal(row.dataset.userLogin);
+      });
+
+      document.getElementById("sourceForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const url = document.getElementById("sourceUrl").value.trim();
+        if (!url) return;
+        newsSources.unshift({
+          url,
+          type: document.getElementById("sourceType").value,
+          owner: currentUser.login
+        });
+        saveAll();
+        renderSourcesModal();
+        event.target.reset();
+        closeSourceAddModal();
+        showToast("Источник добавлен");
+      });
+
+      document.getElementById("filterForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        taskFilter = {
+          type: document.getElementById("filterType").value,
+          status: document.getElementById("filterStatus").value,
+          method: document.getElementById("filterMethod").value,
+          source: document.getElementById("filterSource").value.trim()
+        };
+        renderAll();
+        closeFilterModal();
+        showToast("Фильтры применены");
+      });
+
+      document.getElementById("resetFilterBtn").addEventListener("click", () => {
+        taskFilter = { type: "all", status: "all", method: "all", source: "" };
+        renderAll();
+        closeFilterModal();
+        showToast("Фильтры сброшены");
+      });
+
+      document.getElementById("passwordForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const oldPass = document.getElementById("oldPassword").value;
+        const newPass = document.getElementById("newPassword").value;
+        if (oldPass !== currentUser.password) {
+          showToast("Текущий пароль неверный");
+          return;
+        }
+        if (newPass.length < 6) {
+          showToast("Новый пароль слишком короткий");
+          return;
+        }
+
+        const idx = users.findIndex((u) => u.login === currentUser.login);
+        users[idx].password = newPass;
+        currentUser = users[idx];
+        saveAll();
+        event.target.reset();
+        showToast("Пароль обновлён");
+      });
+
+      document.getElementById("inviteBtn").addEventListener("click", () => {
+        showToast("Функция приглашений будет подключена далее");
+      });
+    }
+
+    initData();
+    setupEvents();
+    bootstrapSession();
+  </script>
+  <script src="./dashboard_api.js?v=20260420-01"></script>
+</body>
+</html>
